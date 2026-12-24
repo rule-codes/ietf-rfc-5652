@@ -1,6 +1,6 @@
 import IETF_RFC_5652
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite
@@ -25,7 +25,7 @@ extension `IETF.RFC.5652.ContentInfo Tests` {
         let message = try CMS.ContentInfo(berEncoded: Fixture.indefinite)
         let written = try Cryptography.der(message)
 
-        #expect(throws: ISO.`8824`.Error.self) { try CMS.ContentInfo(derEncoded: Fixture.indefinite) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try CMS.ContentInfo(derEncoded: Fixture.indefinite) }
         #expect(message.contentType == .signedData)
         #expect(try CMS.ContentInfo(derEncoded: written) == message)
         #expect(written.starts(with: [0x30, 0x82]))
@@ -47,6 +47,6 @@ extension `IETF.RFC.5652.ContentInfo Tests` {
         "3000",
     ])
     func `a message without content or with an unknown version is refused`(_ hex: String) {
-        #expect(throws: ISO.`8824`.Error.self) { try CMS.ContentInfo(berEncoded: Fixture.octets(hex)) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try CMS.ContentInfo(berEncoded: Fixture.octets(hex)) }
     }
 }

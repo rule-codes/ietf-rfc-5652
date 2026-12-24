@@ -1,7 +1,7 @@
 import IETF_RFC_5280
 import IETF_RFC_5652
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite
@@ -79,7 +79,7 @@ extension `IETF.RFC.5652.SignedData Tests` {
 
     @Test
     func `the version follows from what the message holds`() throws {
-        let any = try ISO.`8825`.`Any`(erasing: CMS.ContentType.data)
+        let any = try ISO.`8825`.`1`.`Any`(erasing: CMS.ContentType.data)
         let content = CMS.EncapsulatedContentInfo(eContent: [])
         let other = CMS.EncapsulatedContentInfo(eContentType: CMS.ContentType([1, 2, 3]), eContent: [])
         let keyIdentified = try Cryptography.signedData(Fixture.keyIdentified).signerInfos
@@ -106,6 +106,6 @@ extension `IETF.RFC.5652.SignedData Tests` {
             "3025 020101 3114 3009 0607 2a8648ce380403 3007 06052b0e03021a 3008 0606 2a864886f70d 3100"
         )
         #expect(try CMS.SignedData(berEncoded: swapped).digestAlgorithms.count == 2)
-        #expect(throws: ISO.`8824`.Error.self) { try CMS.SignedData(derEncoded: swapped) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try CMS.SignedData(derEncoded: swapped) }
     }
 }

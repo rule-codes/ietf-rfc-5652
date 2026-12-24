@@ -1,5 +1,5 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5652` {
     @frozen public struct EncapsulatedContentInfo: Hashable {
@@ -15,27 +15,27 @@ extension IETF.RFC.`5652` {
 }
 
 extension IETF.RFC.`5652`.EncapsulatedContentInfo: IETF.RFC.`5652`.Readable {
-    public static var defaultIdentifier: ISO.`8824`.Identifier { .sequence }
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier { .sequence }
 
-    init(_ node: ISO.`8825`.Node, identifier: ISO.`8824`.Identifier, by rules: IETF.RFC.`5652`.Rules) throws(ISO.`8824`.Error) {
-        self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) in
+    init(_ node: ISO.`8825`.`1`.Node, identifier: ISO.`8824`.`1`.Identifier, by rules: IETF.RFC.`5652`.Rules) throws(ISO.`8824`.`1`.Error) {
+        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) in
             Self(
                 eContentType: try IETF.RFC.`5652`.ContentType(derEncoded: &nodes),
-                eContent: try ISO.`8825`.DER.optionalExplicitlyTagged(
+                eContent: try ISO.`8825`.`1`.DER.optionalExplicitlyTagged(
                     &nodes,
                     tagNumber: 0,
                     tagClass: .contextSpecific
-                ) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) in try rules.octets(node) }
+                ) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) in try rules.octets(node) }
             )
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             try coder.serialize(self.eContentType)
             if let eContent = self.eContent {
                 try coder.serialize(
-                    ISO.`8824`.OctetString(contentBytes: ArraySlice(eContent)),
+                    ISO.`8824`.`1`.OctetString(contentBytes: ArraySlice(eContent)),
                     explicitlyTaggedWithTagNumber: 0,
                     tagClass: .contextSpecific
                 )

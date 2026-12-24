@@ -1,6 +1,6 @@
 public import IETF_RFC_5280
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5652` {
     @frozen public struct SignedData: Hashable {
@@ -85,45 +85,45 @@ extension IETF.RFC.`5652`.SignedData {
 }
 
 extension IETF.RFC.`5652`.SignedData: IETF.RFC.`5652`.Readable {
-    static let certificateSet = ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
+    static let certificateSet = ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
 
-    static let revocationSet = ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
+    static let revocationSet = ISO.`8824`.`1`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
 
-    public static var defaultIdentifier: ISO.`8824`.Identifier { .sequence }
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier { .sequence }
 
-    init(_ node: ISO.`8825`.Node, identifier: ISO.`8824`.Identifier, by rules: IETF.RFC.`5652`.Rules) throws(ISO.`8824`.Error) {
-        self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) in
+    init(_ node: ISO.`8825`.`1`.Node, identifier: ISO.`8824`.`1`.Identifier, by rules: IETF.RFC.`5652`.Rules) throws(ISO.`8824`.`1`.Error) {
+        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) in
             Self(
                 version: try IETF.RFC.`5652`.Version(&nodes),
-                digestAlgorithms: try rules.set(IETF.RFC.`5652`.next(&nodes)) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) in
+                digestAlgorithms: try rules.set(IETF.RFC.`5652`.next(&nodes)) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) in
                     try IETF.RFC.`5280`.AlgorithmIdentifier(derEncoded: node)
                 },
                 encapContentInfo: try IETF.RFC.`5652`.EncapsulatedContentInfo(&nodes, by: rules),
                 certificates: try Self.choices(&nodes, tagged: Self.certificateSet, by: rules),
                 crls: try Self.choices(&nodes, tagged: Self.revocationSet, by: rules),
-                signerInfos: try rules.set(IETF.RFC.`5652`.next(&nodes)) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) in
+                signerInfos: try rules.set(IETF.RFC.`5652`.next(&nodes)) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) in
                     try IETF.RFC.`5652`.SignerInfo(node, identifier: .sequence, by: rules)
                 }
             )
         }
     }
 
-    static func choices<Choice: ISO.`8825`.DER.Parseable>(
-        _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
-        tagged identifier: ISO.`8824`.Identifier,
+    static func choices<Choice: ISO.`8825`.`1`.DER.Parseable>(
+        _ nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator,
+        tagged identifier: ISO.`8824`.`1`.Identifier,
         by rules: IETF.RFC.`5652`.Rules
-    ) throws(ISO.`8824`.Error) -> [Choice]? {
-        try ISO.`8825`.DER.optionalImplicitlyTagged(
+    ) throws(ISO.`8824`.`1`.Error) -> [Choice]? {
+        try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
             &nodes,
             tagNumber: identifier.tagNumber,
             tagClass: identifier.tagClass
-        ) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) in
-            try rules.set(node, identifier: identifier) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) in try Choice(derEncoded: node) }
+        ) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) in
+            try rules.set(node, identifier: identifier) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) in try Choice(derEncoded: node) }
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             try coder.serialize(self.version.rawValue)
             try coder.serializeSetOf(self.digestAlgorithms)
             try coder.serialize(self.encapContentInfo)

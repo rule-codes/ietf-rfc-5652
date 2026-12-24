@@ -1,7 +1,7 @@
 import IETF_RFC_5280
 import IETF_RFC_5652
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite
@@ -10,7 +10,7 @@ struct `IETF.RFC.5652.SignerInfo+Signature Tests` {}
 extension `IETF.RFC.5652.SignerInfo+Signature Tests` {
     static func certificate(_ bytes: [UInt8]) throws -> IETF.RFC.`5280`.Certificate {
         guard case .certificate(let certificate)? = try Cryptography.signedData(bytes).certificates?.first else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "No certificate")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "No certificate")
         }
         return certificate
     }
@@ -75,9 +75,9 @@ extension `IETF.RFC.5652.SignerInfo+Signature Tests` {
         var attributes = try #require(signer.signedAttrs)
         let time = try #require(attributes.elements.firstIndex { $0.type == CMS.SigningTime.attributeType })
         attributes.elements[time].values = [
-            try ISO.`8825`.`Any`(
+            try ISO.`8825`.`1`.`Any`(
                 erasing: IETF.RFC.`5280`.Time(
-                    ISO.`8824`.GeneralizedTime(
+                    ISO.`8824`.`1`.GeneralizedTime(
                         year: 2020,
                         month: 1,
                         day: 1,
@@ -162,7 +162,7 @@ extension `IETF.RFC.5652.SignerInfo+Signature Tests` {
     func `a signer with an RSA key is made with a signing time and detached content`() throws {
         let certificate = try Self.certificate(Fixture.rsaAttached)
         let time = try IETF.RFC.`5280`.Time(
-            ISO.`8824`.GeneralizedTime(
+            ISO.`8824`.`1`.GeneralizedTime(
                 year: 2026,
                 month: 12,
                 day: 23,
@@ -216,18 +216,18 @@ extension `IETF.RFC.5652.SignerInfo+Signature Tests` {
 
 extension CMS.SignerInfo {
     fileprivate func changed(_ attributes: CMS.Attributes?, _ signature: [UInt8]) throws -> Self {
-        var coder = ISO.`8825`.DER.Serializer()
+        var coder = ISO.`8825`.`1`.DER.Serializer()
         try coder.appendConstructedNode(identifier: .sequence) {
-            (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+            (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             try coder.serialize(version.rawValue)
             try coder.serialize(sid)
             try coder.serialize(digestAlgorithm)
             try coder.serializeOptionalImplicitlyTagged(
                 attributes,
-                withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
+                withIdentifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
             )
             try coder.serialize(signatureAlgorithm)
-            try coder.serialize(ISO.`8824`.OctetString(contentBytes: ArraySlice(signature)))
+            try coder.serialize(ISO.`8824`.`1`.OctetString(contentBytes: ArraySlice(signature)))
         }
         return try Self(derEncoded: coder.serializedBytes)
     }

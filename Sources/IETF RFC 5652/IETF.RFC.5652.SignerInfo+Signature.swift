@@ -1,6 +1,6 @@
 public import IETF_RFC_5280
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 extension IETF.RFC.`5652`.SignerInfo {
     public init(
@@ -17,7 +17,7 @@ extension IETF.RFC.`5652`.SignerInfo {
         var attributes = signedAttrs
         if attributes != nil {
             guard let octets = digest(digestAlgorithm, content) else { throw .digestAlgorithm(digestAlgorithm) }
-            do throws(ISO.`8824`.Error) {
+            do throws(ISO.`8824`.`1`.Error) {
                 try attributes?.append(type)
                 try attributes?.append(IETF.RFC.`5652`.MessageDigest(octets))
             } catch {
@@ -77,8 +77,8 @@ extension IETF.RFC.`5652`.SignerInfo {
             return try attributes.value(of: IETF.RFC.`5652`.ContentType.self)
         }
         guard stated == type else { throw .contentType(stated) }
-        var coder = ISO.`8825`.DER.Serializer()
-        do throws(ISO.`8824`.Error) {
+        var coder = ISO.`8825`.`1`.DER.Serializer()
+        do throws(ISO.`8824`.`1`.Error) {
             try coder.serialize(attributes)
         } catch {
             throw .encoding(error)

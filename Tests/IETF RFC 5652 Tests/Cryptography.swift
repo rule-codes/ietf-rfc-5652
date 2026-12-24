@@ -2,9 +2,9 @@ import Byte
 import IETF_RFC_5280
 import IETF_RFC_5652
 import IETF_RFC_8017
-import ISO_8824
-import ISO_8825
-import NIST_FIPS_180_4
+import ISO_8824_1
+import ISO_8825_1
+import NIST_FIPS_180
 import NIST_FIPS_186
 import Testing
 
@@ -23,7 +23,7 @@ extension Cryptography {
         outputLength: 20,
         prefix: [0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14]
     ) { bytes in
-        let span = NIST.FIPS.`180-4`.SHA1.digest(bytes.span.bytes).span
+        let span = NIST.FIPS.`180`.SHA1.digest(bytes.span.bytes).span
         return span.indices.map { span[$0].underlying }
     }
 
@@ -58,10 +58,10 @@ extension Cryptography {
 
     static func p256(_ bytes: [UInt8]) -> [UInt8]? {
         do {
-            let scalar = try ISO.`8825`.DER.sequence(ISO.`8825`.DER.parse(Fixture.p256Key), identifier: .sequence) {
-                (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) in
+            let scalar = try ISO.`8825`.`1`.DER.sequence(ISO.`8825`.`1`.DER.parse(Fixture.p256Key), identifier: .sequence) {
+                (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) in
                 _ = try Int(derEncoded: &nodes)
-                let key = try ISO.`8824`.OctetString(derEncoded: &nodes)
+                let key = try ISO.`8824`.`1`.OctetString(derEncoded: &nodes)
                 while nodes.next() != nil {}
                 return Array(key.bytes)
             }
@@ -80,15 +80,15 @@ extension Cryptography {
         }
     }
 
-    static func der(_ value: some ISO.`8825`.DER.Serializable) throws -> [UInt8] {
-        var coder = ISO.`8825`.DER.Serializer()
+    static func der(_ value: some ISO.`8825`.`1`.DER.Serializable) throws -> [UInt8] {
+        var coder = ISO.`8825`.`1`.DER.Serializer()
         try coder.serialize(value)
         return coder.serializedBytes
     }
 
     static func signedData(_ bytes: [UInt8]) throws -> CMS.SignedData {
         guard case .signedData(let data) = try CMS.ContentInfo(berEncoded: bytes) else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "Not signed data")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "Not signed data")
         }
         return data
     }
@@ -96,8 +96,8 @@ extension Cryptography {
 
 extension NIST.FIPS.`186`.ECDSA.P256.Signature {
     init(der bytes: [UInt8]) throws {
-        let numbers = try ISO.`8825`.DER.sequence(ISO.`8825`.DER.parse(bytes), identifier: .sequence) {
-            (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) in
+        let numbers = try ISO.`8825`.`1`.DER.sequence(ISO.`8825`.`1`.DER.parse(bytes), identifier: .sequence) {
+            (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) in
             [try ArraySlice<UInt8>(derEncoded: &nodes), try ArraySlice<UInt8>(derEncoded: &nodes)]
         }
         try self.init(
@@ -109,8 +109,8 @@ extension NIST.FIPS.`186`.ECDSA.P256.Signature {
     }
 
     func der() throws -> [UInt8] {
-        var coder = ISO.`8825`.DER.Serializer()
-        try coder.appendConstructedNode(identifier: .sequence) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+        var coder = ISO.`8825`.`1`.DER.Serializer()
+        try coder.appendConstructedNode(identifier: .sequence) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             for number in [r, s] {
                 let significant = Array(number.drop { $0 == 0 })
                 let content = significant.first.map { $0 >= 0x80 } == true ? [0] + significant : significant

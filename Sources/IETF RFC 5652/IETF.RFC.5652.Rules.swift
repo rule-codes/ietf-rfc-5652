@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 extension IETF.RFC.`5652` {
     enum Rules {
@@ -10,24 +10,24 @@ extension IETF.RFC.`5652` {
 
 extension IETF.RFC.`5652`.Rules {
     func set<Element>(
-        _ node: ISO.`8825`.Node,
-        identifier: ISO.`8824`.Identifier = .set,
-        _ read: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> Element
-    ) throws(ISO.`8824`.Error) -> [Element] {
+        _ node: ISO.`8825`.`1`.Node,
+        identifier: ISO.`8824`.`1`.Identifier = .set,
+        _ read: (ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) -> Element
+    ) throws(ISO.`8824`.`1`.Error) -> [Element] {
         if self == .distinguished {
-            _ = try ISO.`8825`.DER.lazySet(of: ISO.`8825`.`Any`.self, identifier: identifier, rootNode: node)
+            _ = try ISO.`8825`.`1`.DER.lazySet(of: ISO.`8825`.`1`.`Any`.self, identifier: identifier, rootNode: node)
         }
         guard node.identifier == identifier, case .constructed(let nodes) = node.content else {
-            throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
+            throw ISO.`8824`.`1`.Error.unexpectedFieldType(node.identifier)
         }
         return try nodes.map(read)
     }
 
-    func octets(_ node: ISO.`8825`.Node, identifier: ISO.`8824`.Identifier = .octetString) throws(ISO.`8824`.Error) -> [UInt8] {
+    func octets(_ node: ISO.`8825`.`1`.Node, identifier: ISO.`8824`.`1`.Identifier = .octetString) throws(ISO.`8824`.`1`.Error) -> [UInt8] {
         let string =
             switch self {
-            case .basic: try ISO.`8824`.OctetString(berEncoded: node, withIdentifier: identifier)
-            case .distinguished: try ISO.`8824`.OctetString(derEncoded: node, withIdentifier: identifier)
+            case .basic: try ISO.`8824`.`1`.OctetString(berEncoded: node, withIdentifier: identifier)
+            case .distinguished: try ISO.`8824`.`1`.OctetString(derEncoded: node, withIdentifier: identifier)
             }
         return Array(string.bytes)
     }

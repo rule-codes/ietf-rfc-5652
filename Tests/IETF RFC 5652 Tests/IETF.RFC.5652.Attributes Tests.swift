@@ -1,7 +1,7 @@
 import IETF_RFC_5280
 import IETF_RFC_5652
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite
@@ -30,8 +30,8 @@ extension `IETF.RFC.5652.Attributes Tests` {
         #expect(try attributes.value(of: CMS.MessageDigest.self) == CMS.MessageDigest([1]))
         try attributes.append(CMS.MessageDigest([1]))
         #expect(throws: CMS.Attributes.Error.repeated(type)) { try attributes.value(of: CMS.MessageDigest.self) }
-        let digest = try ISO.`8825`.`Any`(erasing: CMS.MessageDigest([1]))
-        let number = try ISO.`8825`.`Any`(erasing: 1)
+        let digest = try ISO.`8825`.`1`.`Any`(erasing: CMS.MessageDigest([1]))
+        let number = try ISO.`8825`.`1`.`Any`(erasing: 1)
         for values in [[], [number], [digest, digest]] {
             let malformed = CMS.Attributes([IETF.RFC.`5280`.Attribute(type: type, values: values)])
             #expect(throws: CMS.Attributes.Error.malformed(type)) { try malformed.value(of: CMS.MessageDigest.self) }
@@ -40,6 +40,6 @@ extension `IETF.RFC.5652.Attributes Tests` {
 
     @Test
     func `an empty set of attributes is refused`() {
-        #expect(throws: ISO.`8824`.Error.self) { try CMS.Attributes(derEncoded: [0x31, 0x00]) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try CMS.Attributes(derEncoded: [0x31, 0x00]) }
     }
 }

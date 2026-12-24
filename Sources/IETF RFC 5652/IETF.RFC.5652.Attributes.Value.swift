@@ -1,8 +1,8 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5652`.Attributes {
-    public protocol Value: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.Serializable {
-        static var attributeType: ISO.`8824`.ObjectIdentifier { get }
+    public protocol Value: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.`1`.DER.Serializable {
+        static var attributeType: ISO.`8824`.`1`.ObjectIdentifier { get }
     }
 }
