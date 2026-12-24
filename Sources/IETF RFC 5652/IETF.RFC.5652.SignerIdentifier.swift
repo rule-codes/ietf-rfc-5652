@@ -23,7 +23,7 @@ extension IETF.RFC.`5652`.SignerIdentifier {
         let tbs = certificate.tbsCertificate
         switch self {
         case .issuerAndSerialNumber(let name):
-            return name.issuer == tbs.issuer && name.serialNumber == tbs.serialNumber
+            return name.issuer.matches(tbs.issuer) && name.serialNumber == tbs.serialNumber
 
         case .subjectKeyIdentifier(let key):
             return tbs.extensions.contains { (candidate: IETF.RFC.`5280`.Extension) in
