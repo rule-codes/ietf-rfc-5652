@@ -112,7 +112,7 @@ extension IETF.RFC.`5652`.SignedData: IETF.RFC.`5652`.Readable {
         _ nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator,
         tagged identifier: ISO.`8824`.`1`.Identifier,
         by rules: IETF.RFC.`5652`.Rules
-    ) throws(ISO.`8824`.`1`.Error) -> [Choice]? {
+    ) throws(ISO.`8824`.`1`.Error) -> [Choice]? where Choice.Failure == ISO.`8824`.`1`.Error {
         try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
             &nodes,
             tagNumber: identifier.tagNumber,
