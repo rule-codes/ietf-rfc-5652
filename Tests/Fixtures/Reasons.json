@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/IETF RFC 5652/IETF.RFC.5652.SignerInfo+Signature.swift IETF.RFC.`5652`.SignerInfo.init unrun",
+    "digest": "638fd8decfa99fcd",
+    "claim": "unreachable",
+    "reason": "The two values appended here are a ContentType and a MessageDigest. ContentType.serialize writes an object identifier and MessageDigest.serialize an octet string, and both only copy bytes they already hold, so Attributes.append never throws for them. serialize(into:) of DER.Serializable throws by its signature, so the compiler asks for the catch.",
+    "writer": 9753
+  },
+  {
+    "place": "Sources/IETF RFC 5652/IETF.RFC.5652.SignerInfo+Signature.swift IETF.RFC.`5652`.SignerInfo.bytes unrun",
+    "digest": "539b0c7a4836264b",
+    "claim": "unreachable",
+    "reason": "Attributes.serialize writes its elements as a set, and each element is an RFC 5280 Attribute: an object identifier and values of type Any, which are bytes that were encoded before. Writing them only copies those bytes, so no Attributes value makes this throw. serialize(into:) of DER.Serializable throws by its signature, so the compiler asks for the catch.",
+    "writer": 9753
+  }
+]

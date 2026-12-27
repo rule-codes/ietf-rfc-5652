@@ -23,4 +23,12 @@ struct `IETF.RFC.5652.SignerIdentifier Tests` {
         #expect(try identifier("p-256  SIGNER").identifies(certificate))
         #expect(!(try identifier("p-256 Other").identifies(certificate)))
     }
+
+    @Test
+    func `a key identifier identifies only the certificate that states it`() throws {
+        let signer = try #require(try Cryptography.signedData(Fixture.keyIdentified).signerInfos.first)
+
+        #expect(signer.sid.identifies(try `IETF.RFC.5652.SignerInfo+Signature Tests`.certificate(Fixture.keyIdentified)))
+        #expect(!signer.sid.identifies(try `IETF.RFC.5652.SignerInfo+Signature Tests`.certificate(Fixture.rsaAttached)))
+    }
 }

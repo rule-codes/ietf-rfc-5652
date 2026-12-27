@@ -83,8 +83,10 @@ extension `IETF.RFC.5652.SignedData Tests` {
         let content = CMS.EncapsulatedContentInfo(eContent: [])
         let other = CMS.EncapsulatedContentInfo(eContentType: CMS.ContentType([1, 2, 3]), eContent: [])
         let keyIdentified = try Cryptography.signedData(Fixture.keyIdentified).signerInfos
+        let lists = try #require(try Cryptography.signedData(Fixture.rfc4134CertificatesOnly).crls)
 
         #expect(CMS.SignedData(encapContentInfo: content, signerInfos: []).version == .v1)
+        #expect(CMS.SignedData(encapContentInfo: content, crls: lists, signerInfos: []).version == .v1)
         #expect(CMS.SignedData(encapContentInfo: content, signerInfos: keyIdentified).version == .v3)
         #expect(CMS.SignedData(encapContentInfo: other, signerInfos: []).version == .v3)
         #expect(CMS.SignedData(encapContentInfo: content, certificates: [.v1AttrCert(any)], signerInfos: []).version == .v3)
@@ -107,5 +109,20 @@ extension `IETF.RFC.5652.SignedData Tests` {
         )
         #expect(try CMS.SignedData(berEncoded: swapped).digestAlgorithms.count == 2)
         #expect(throws: ISO.`8824`.`1`.Error.self) { try CMS.SignedData(derEncoded: swapped) }
+    }
+
+    @Test
+    func `a message that ends early is refused for the missing field`() {
+        #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "A required field is missing")) {
+            try CMS.SignedData(berEncoded: Fixture.octets("3003 020101"))
+        }
+    }
+
+    @Test
+    func `a sequence in the place of a set is refused as BER and as DER`() {
+        let bytes = Fixture.octets("3005 020101 3000")
+
+        #expect(throws: ISO.`8824`.`1`.Error.unexpectedFieldType(.sequence)) { try CMS.SignedData(berEncoded: bytes) }
+        #expect(throws: ISO.`8824`.`1`.Error.unexpectedFieldType(.sequence)) { try CMS.SignedData(derEncoded: bytes) }
     }
 }

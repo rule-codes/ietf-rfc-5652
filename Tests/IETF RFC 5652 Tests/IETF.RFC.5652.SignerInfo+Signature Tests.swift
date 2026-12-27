@@ -197,6 +197,25 @@ extension `IETF.RFC.5652.SignerInfo+Signature Tests` {
     }
 
     @Test
+    func `a signer named by its key identifier has version 3`() throws {
+        let sid = try #require(try Cryptography.signedData(Fixture.keyIdentified).signerInfos.first).sid
+        let certificate = try Self.certificate(Fixture.keyIdentified)
+        let signer = try CMS.SignerInfo(
+            signing: Fixture.content,
+            sid: sid,
+            digestAlgorithm: Cryptography.sha256,
+            signatureAlgorithm: Cryptography.ecdsa,
+            digesting: Cryptography.digest,
+            signing: Cryptography.p256
+        )
+        let read = try CMS.SignerInfo(derEncoded: Cryptography.der(signer))
+
+        #expect(signer.version == .v3)
+        #expect(read == signer)
+        try read.verify(Fixture.content, digesting: Cryptography.digest, verifying: Cryptography.verifier(certificate))
+    }
+
+    @Test
     func `a signer that cannot be made is refused with the reason`() throws {
         var attributes = CMS.Attributes()
         try attributes.append(CMS.MessageDigest([1]))
