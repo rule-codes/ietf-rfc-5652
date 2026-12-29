@@ -1,15 +1,25 @@
 # ietf-rfc-5652
 
-Use this package when you need to read, check or make a signed message of the Cryptographic Message Syntax, as RFC 5652 defines it: ContentInfo and SignedData in BER and DER. It takes no cryptography: you give the functions for digest and signature. A checked signer is not yet a trusted one: whether to trust its certificate stays with you, through Path.validate of ietf-rfc-5280.
+An independent implementation of IETF RFC 5652. Not affiliated with, endorsed by or certified by the IETF.
+
+RFC 5652: signed data of the Cryptographic Message Syntax.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-5652", branch: "main")`
 - `.product(name: "IETF RFC 5652", package: "ietf-rfc-5652")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
