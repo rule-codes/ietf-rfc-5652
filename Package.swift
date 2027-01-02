@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "IETF RFC 5652", targets: ["IETF RFC 5652"])
+        .library(name: "IETF RFC 5652", targets: ["IETF RFC 5652"]),
+        .library(name: "IETF RFC 5652 Test Support", targets: ["IETF RFC 5652 Test Support"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -34,9 +35,17 @@ let package = Package(
                 .product(name: "IETF RFC 5280", package: "ietf-rfc-5280"),
             ]
         ),
+        .target(
+            name: "IETF RFC 5652 Test Support",
+            dependencies: [
+                .target(name: "IETF RFC 5652")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "IETF RFC 5652 Tests",
             dependencies: [
+                .target(name: "IETF RFC 5652 Test Support"),
                 .target(name: "IETF RFC 5652"),
                 .product(name: "ISO 8824-1", package: "iso-8824-1"),
                 .product(name: "ISO 8825-1", package: "iso-8825-1"),
